@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Relatório de Fiscalização Rodoviária</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f2f2f2;
+    padding: 10px;
+}
+
+.container {
+    max-width: 680px;
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    margin: auto;
+}
+
+h2 {
+    text-align: center;
+}
+
+label {
+    font-weight: bold;
+    margin-top: 10px;
+    display: block;
+}
+
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+}
+
+.section {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #ddd;
+}
+
+.row {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+}
+
+.row input {
+    flex: 1;
+}
+
+.row input.qty {
+    max-width: 80px;
+}
+
+.hidden {
+    display: none;
+}
+
+/* ===== CHECKBOX ALINHADO ===== */
+.check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    font-weight: normal;
+}
+
+.check-item input {
+    width: auto;
+    margin: 0;
+}
+/* ============================ */
+
+button {
+    margin-top: 10px;
+    padding: 10px;
+    width: 100%;
+    font-size: 16px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.add {
+    background: #757575;
+    color: #fff;
+}
+
+.generate {
+    background: #2e7d32;
+    color: #fff;
+}
+
+.copy {
+    background: #1565c0;
+    color: #fff;
+}
+
+textarea {
+    width: 100%;
+    height: 320px;
+    margin-top: 10px;
+    padding: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Relatório de Fiscalização</h2>
+
+<label>Empresa Responsável</label>
+<select id="empresa">
+    <option>Vanguarda</option>
+    <option>Jon Engenharia</option>
+    <option>Madri 2.4</option>
+    <option>Madri 2.5</option>
+    <option>Ellenco</option>
+    <option>Vale do Rio Novo</option>
+</select>
+
+<label>Rodovia</label>
+<input id="rodovia" placeholder="Ex: SP-157">
+
+<label>KM Inicial</label>
+<input id="kmIni" placeholder="Ex: 51,500">
+
+<label>KM Final</label>
+<input id="kmFim" placeholder="Ex: 47,000">
+
+<label>Lado</label>
+<select id="lado">
+    <option>LD</option>
+    <option>LE</option>
+    <option>LD/LE</option>
+</select>
+
+<label>Atividade</label>
+<input id="atividade" placeholder="Descreva a atividade executada" oninput="verificarTela()">
+
+<label>Encarregado</label>
+<input id="encarregado" placeholder="Nome do encarregado">
+
+<div class="section">
+<label>Efetivo</label>
+<div id="efetivo">
+    <div class="row">
+        <input class="qty" type="number" value="1" placeholder="Qtd">
+        <input type="text" placeholder="Função / descrição">
+    </div>
+</div>
+<button class="add" onclick="addEfetivo()">+ Adicionar efetivo</button>
+</div>
+
+<div class="section">
+<label>Equipamentos</label>
+<div id="equipamentos">
+    <div class="row">
+        <input class="qty" type="number" value="1" placeholder="Qtd">
+        <input type="text" placeholder="Descrição do equipamento">
+    </div>
+</div>
+<button class="add" onclick="addEquip()">+ Adicionar equipamento</button>
+</div>
+
+<div class="section">
+<label>Estrutura</label>
+
+<div class="check-item">
+    <input type="checkbox" id="sinalizacao" checked>
+    <span>Sinalização existente</span>
+</div>
+
+<div class="check-item">
+    <input type="checkbox" id="banheiro" checked>
+    <span>Banheiro químico existente</span>
+</div>
+
+<div class="check-item">
+    <input type="checkbox" id="vivencia" checked>
+    <span>Área de vivência existente</span>
+</div>
+
+<div id="telaProtecaoBox" class="hidden">
+    <div class="check-item">
+        <input type="checkbox" id="tela">
+        <span>Tela de proteção</span>
+    </div>
+</div>
+
+<div class="check-item">
+    <input type="checkbox" id="uniforme" checked>
+    <span>Uniforme padrão DER/SP</span>
+</div>
+
+<div class="check-item">
+    <input type="checkbox" id="veiculos" checked>
+    <span>Veículos caracterizados DER/SP</span>
+</div>
+</div>
+
+<button class="generate" onclick="gerar()">Gerar Relatório</button>
+
+<textarea id="resultado" placeholder="O relatório aparecerá aqui..."></textarea>
+
+<button class="copy" onclick="copiar()">Copiar para WhatsApp</button>
+
+</div>
+
+<script>
+function addEfetivo() {
+    const div = document.createElement("div");
+    div.className = "row";
+    div.innerHTML = `
+        <input class="qty" type="number" value="1" placeholder="Qtd">
+        <input type="text" placeholder="Função / descrição">
+    `;
+    document.getElementById("efetivo").appendChild(div);
+}
+
+function addEquip() {
+    const div = document.createElement("div");
+    div.className = "row";
+    div.innerHTML = `
+        <input class="qty" type="number" value="1" placeholder="Qtd">
+        <input type="text" placeholder="Descrição do equipamento">
+    `;
+    document.getElementById("equipamentos").appendChild(div);
+}
+
+function verificarTela() {
+    const atividade = document.getElementById("atividade").value.toLowerCase();
+    const box = document.getElementById("telaProtecaoBox");
+    const tela = document.getElementById("tela");
+
+    if (atividade.includes("roçada")) {
+        box.classList.remove("hidden");
+    } else {
+        box.classList.add("hidden");
+        tela.checked = false;
+    }
+}
+
+function gerar() {
+    const agora = new Date();
+    const data = agora.toLocaleDateString();
+    const hora = agora.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+
+    let texto = `*${empresa.value}*\n\n`;
+    texto += `${data} – ${hora} horas\n\n`;
+
+    texto += `*Atividade:*\n${atividade.value}\n\n`;
+
+    texto += `*Rodovia:* ${rodovia.value}\n`;
+    texto += `*KM Inicial:* ${kmIni.value}\n`;
+    texto += `*KM Final:* ${kmFim.value}\n`;
+    texto += `*Lado:* ${lado.value}\n\n`;
+
+    texto += `*Encarregado:*\n${encarregado.value}\n\n`;
+
+    texto += `*Efetivo:*\n`;
+    document.querySelectorAll("#efetivo .row").forEach(row => {
+        const qtd = row.querySelector(".qty").value;
+        const desc = row.querySelector("input[type='text']").value;
+        if (qtd && desc) {
+            texto += `${qtd.padStart(2,'0')} ${desc}\n`;
+        }
+    });
+
+    texto += `\n*Equipamentos:*\n`;
+    document.querySelectorAll("#equipamentos .row").forEach(row => {
+        const qtd = row.querySelector(".qty").value;
+        const desc = row.querySelector("input[type='text']").value;
+        if (qtd && desc) {
+            texto += `${qtd.padStart(2,'0')} ${desc}\n`;
+        }
+    });
+
+    texto += `\n*Estrutura:*\n`;
+    texto += `Sinalização: ${sinalizacao.checked ? "Existente" : "Inexistente"}\n`;
+    texto += `Banheiro químico: ${banheiro.checked ? "Existente" : "Inexistente"}\n`;
+    texto += `Área de vivência: ${vivencia.checked ? "Existente" : "Inexistente"}\n`;
+
+    if (!document.getElementById("telaProtecaoBox").classList.contains("hidden")) {
+        texto += `Tela de proteção: ${tela.checked ? "Existente" : "Inexistente"}\n`;
+    }
+
+    texto += `Uniforme padrão DER/SP: ${uniforme.checked ? "Ok" : "Não"}\n`;
+    texto += `Caracterização dos veículos: ${veiculos.checked ? "Ok" : "Não"}\n`;
+
+    resultado.value = texto;
+}
+
+function copiar() {
+    resultado.select();
+    document.execCommand("copy");
+    alert("Relatório copiado! Cole no WhatsApp.");
+}
+</script>
+
+</body>
+</html>
